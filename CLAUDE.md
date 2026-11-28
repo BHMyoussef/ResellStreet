@@ -54,6 +54,13 @@ Local site: http://resellstreet.local
   `NV_META_CAPI_TOKEN` are defined in wp-config.php). Browser AddToCart is queued server-side in the `div.nv-meta-q`
   cart fragment: cart.js fetches fragments after an add (also without jQuery) and calls `nvMeta.drain()`.
   Consent required by default (`nvMeta.grant()`); the theme has no consent banner. Disable PixelYourSite when it goes live.
+- TikTok Pixel + Events API 2.0 = `inc/tiktok-tracking.php` (theme code, loaded after meta-tracking.php and reuses its
+  consent cookie/switch, hashing and product IDs; off until `NV_TT_PIXEL_ID` / `NV_TT_ACCESS_TOKEN` are defined,
+  `NV_TT_TEST_CODE` while testing). Same moments as Meta: Pageview (browser only, ttq.page() can't carry an event ID),
+  ViewContent / InitiateCheckout (browser + relay REST `nv-tt/v1/event`), AddToCart (server + `div.nv-tt-q` fragment,
+  cart.js drains it), Purchase (server on Processing/Completed + thank-you page, ID `purchase_{order_id}`).
+  `nvMeta.grant()` also grants TikTok (wrapped; a stub `nvMeta` exists when the Meta pixel is off). ttclid from the
+  ad URL kept in cookie `nv_ttclid` (30 days, after consent); `_ttp` / ttclid stamped on the order.
 - Cart and Checkout pages use the classic shortcodes (`[woocommerce_cart]`, `[woocommerce_checkout]`), not blocks.
 - Variation buttons: sold-out options crossed out and disabled; must work in AJAX variation mode
   (> 30 variations, `woocommerce_ajax_variation_threshold`). The native `<select>` stays in the DOM (visually hidden)

@@ -94,8 +94,9 @@
     document.body.dispatchEvent(new CustomEvent(`ci:cart:${event}`, { bubbles: true, detail: { cart } }));
 
     const jq = window.jQuery;
-    // Meta tracking (inc/meta-tracking.php) queues the browser AddToCart in the `div.nv-meta-q` fragment.
-    if (!jq && !window.nvMeta) return;
+    // Meta / TikTok tracking (inc/meta-tracking.php, inc/tiktok-tracking.php) queue the browser AddToCart
+    // in the `div.nv-meta-q` / `div.nv-tt-q` fragments.
+    if (!jq && !window.nvMeta && !window.nvTiktok) return;
     let fragments = {};
     let hash = '';
     try {
@@ -105,13 +106,18 @@
       hash = data?.cart_hash || '';
       // jQuery's replaceWith runs scripts inside fragments, which some pixel plugins rely on.
       if (jq) Object.entries(fragments).forEach(([selector, html]) => jq(selector).replaceWith(html));
-      else if (fragments['div.nv-meta-q']) {
-        document.querySelectorAll('div.nv-meta-q').forEach((el) => (el.outerHTML = fragments['div.nv-meta-q']));
+      else {
+        ['div.nv-meta-q', 'div.nv-tt-q'].forEach((sel) => {
+          if (fragments[sel]) document.querySelectorAll(sel).forEach((el) => (el.outerHTML = fragments[sel]));
+        });
       }
     } catch {
       /* Fragments are optional; still fire the event */
     }
-    if (event === 'added') window.nvMeta && nvMeta.drain();
+    if (event === 'added') {
+      window.nvMeta && nvMeta.drain();
+      window.nvTiktok && nvTiktok.drain();
+    }
 
     if (!jq) return;
     const body = jq(document.body);

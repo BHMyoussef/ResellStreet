@@ -33,3 +33,4 @@ if ( class_exists( 'WooCommerce' ) ) {
 }
 
 require_once get_stylesheet_directory() . '/inc/meta-tracking.php';
+require_once get_stylesheet_directory() . '/inc/tiktok-tracking.php'; // after Meta: reuses its consent + helpers
