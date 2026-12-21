@@ -122,16 +122,67 @@ dl.variation dd p { display: inline; margin: 0; }
 .ci-checkout-page .site-main { min-height: 0; }
 
 body.ci-checkout-page { background: var(--color-surface); } /* white form column (Shopify checkout); the summary sidebar is --checkout-sidebar */
-.checkout-header { border-bottom: 1px solid var(--checkout-border); background: var(--color-surface); }
+/* Same colours as the site header (logo + bag icon on the page background), then the trust band in the
+   announcement-bar colours (sand + primary text, 6.6:1). */
+.checkout-header { border-bottom: 1px solid var(--checkout-border); background: var(--color-header); color: var(--color-header-text); }
 .checkout-header__inner {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   max-width: 1020px;
   margin: 0 auto;
-  padding: 18px 17px;
+  padding: 14px 17px;
 }
-.checkout-header__cart { display: inline-flex; padding: 6px; color: var(--checkout-accent); }
+.checkout-header__logo { display: block; min-width: 0; line-height: 1; }
+.checkout-header__logo img { display: block; width: var(--logo-w-mobile); max-width: 100%; height: auto; }
+.checkout-header__logo .site-header__logo-text { font-family: var(--font-heading); font-size: var(--fs-h3); text-transform: uppercase; }
+.checkout-header__cart { display: inline-flex; flex: none; margin-right: -6px; padding: 6px; color: var(--color-header-text); }
+ul.checkout-trust { /* ul.: beats base.css ul[class] { padding: 0 } */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px;
+  background: var(--color-announcement);
+  color: var(--color-announcement-text);
+  font-family: var(--checkout-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  list-style: none;
+}
+.checkout-trust__item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.checkout-trust__item .icon { width: 14px; height: 14px; flex: none; }
+
+/* Stripe card form: placeholder fields (same height as Stripe's form) until it is drawn, instead of an
+   empty grey box that grows when the form arrives. body.ci-stripe-loading is removed by wc-pages.js on
+   Stripe's "ready"; the placeholder (an opaque layer on top of Stripe's frame) then fades out while
+   Stripe fades its form in, so the two cross-fade. Fixed height while loading: no jump. */
+.wc-stripe-upe-element { position: relative; isolation: isolate; }
+.ci-stripe-loading .wc-stripe-upe-element { height: 161px; overflow: hidden; }
+.wc-stripe-upe-element::before {
+  content: "";
+  position: absolute;
+  z-index: 2147483647; /* above Stripe's frame */
+  inset: 0;
+  /* label, card number field; then two labels + two half-width fields (expiry, security code) */
+  background:
+    linear-gradient(var(--checkout-field-muted) 0 0) 0 4px / 90px 10px no-repeat,
+    linear-gradient(var(--checkout-field-muted) 0 0) 0 22px / 100% 48px no-repeat,
+    linear-gradient(var(--checkout-field-muted) 0 0) 0 86px / 100px 10px no-repeat,
+    linear-gradient(var(--checkout-field-muted) 0 0) calc(50% + 6px) 86px / 90px 10px no-repeat,
+    linear-gradient(var(--checkout-field-muted) 0 0) 0 104px / calc(50% - 6px) 48px no-repeat,
+    linear-gradient(var(--checkout-field-muted) 0 0) 100% 104px / calc(50% - 6px) 48px no-repeat
+    var(--checkout-sidebar);
+  border-radius: var(--checkout-radius);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+.ci-stripe-loading .wc-stripe-upe-element::before { opacity: 1; visibility: visible; transition: none; }
 
 .checkout-footer { padding: 20px 17px 30px; border-top: 1px solid var(--checkout-border); }
 .checkout-footer__menu { display: flex; flex-wrap: wrap; gap: 6px 14px; }
@@ -309,6 +360,7 @@ form.checkout #order_review { padding: 20px 17px; border-bottom: 1px solid var(-
   text-transform: none;
 }
 .ci-checkout-page #place_order::before { transform: none; border-radius: var(--checkout-radius); --btn-bg: var(--checkout-button); --btn-border: var(--checkout-button); }
+.ci-checkout-page #place_order.is-loading { --btn-fg: var(--checkout-button-text); color: transparent; } /* spinner only (base.css), beats the colour above */
 
 /* Order summary */
 .woocommerce-checkout-review-order-table { width: 100%; border-collapse: collapse; }
@@ -357,9 +409,16 @@ form.checkout #order_review { padding: 20px 17px; border-bottom: 1px solid var(-
 .checkout-coupon__message.is-error { color: var(--checkout-error-text); }
 .woocommerce-remove-coupon { margin-left: 4px; font-size: 12px; text-decoration: underline; }
 .ci-checkout-page .blockUI.blockOverlay { background: var(--color-surface) !important; opacity: 0.6 !important; }
+/* "Place order" stays above WooCommerce's refresh overlay (z-index 1000), so it never looks disabled;
+   a click during a refresh is held by wc-pages.js and sent when the refresh ends. */
+.ci-checkout-page .woocommerce-checkout-payment .place-order { position: relative; z-index: 1001; }
 
 @media (min-width: 769px) {
   .checkout-header__inner { padding: 20px 0px; }
+  .checkout-header__logo img { width: var(--logo-w-desktop); }
+  ul.checkout-trust { gap: 6px 40px; padding-block: 9px; font-size: 13px; }
+  .checkout-trust__item { gap: 6px; }
+  .checkout-trust__item .icon { width: 16px; height: 16px; }
   .checkout-errors { margin-top: 30px; padding-inline: 20px; }
   /* Two columns; the sidebar colour runs to the right edge of the screen */
   body.ci-checkout-page:not(.ci-checkout-page--single) {

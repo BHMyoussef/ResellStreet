@@ -287,6 +287,16 @@ Never run `npm run fixtures` or `tools/seed.sh` on a live store (seed.sh is Rese
   `.checkout-errors` banner above the form, page scrolls to top and focuses it. Field-only errors: no banner,
   focus + scroll to the first invalid field. Error text uses `--checkout-error-text` (darkened #ff6d6d for contrast).
   selectWoo/select2 and wc-add-to-cart are dequeued everywhere (native selects; country→state still works).
+  Checkout branding (user request 2026-12-21): header = Site Identity logo (links home) + bag icon (cart) in the site
+  header colours, then a sand trust band (`ci_checkout_trust_lines()`, Customizer → Checkout `checkout_trust_1..3`,
+  defaults Free UK shipping / 30-day returns / Secure checkout, icons truck / return / lock). Tab title
+  "Checkout – {Site Title}" (en dash) on the checkout form only, via `pre_get_document_title` + `rank_math/frontend/title`.
+  Stripe card form (`ci_checkout_uses_stripe()` = gateway available; Stripe enqueues late, so <head> can't ask
+  wp_script_is): preconnect js.stripe.com + api.stripe.com; inline script after `stripe` wraps Stripe() → elements()
+  (a getter: redefined with defineProperty) → create('payment'|'card') to fire `ci:stripe-ready`; body
+  `ci-stripe-loading` shows opaque placeholder fields (161px = Stripe's form height) over the element until then
+  (12s fallback), then cross-fades. "Place order" sits above WC's blockUI overlay; a click during a checkout refresh is
+  held (spinner) and replayed when the payment area is back (wc-pages.js).
 - Full-width images on phones: add a `<source media="(max-width: 768px)">` with `ci_mobile_srcset()` (files ≤ 1024px),
   otherwise 3x phones pick the 1600px+ original. Gallery thumb srcset capped at 300px (flexslider sets srcset before sizes).
 - Add to Cart clicked before WC resolves the default variation (variation_id 0) is held in cart.js until it resolves.
@@ -306,7 +316,7 @@ Never run `npm run fixtures` or `tools/seed.sh` on a live store (seed.sh is Rese
   70% with white), not see-through primary. Tokens `--brand-primary` / `--brand-accent` / `--brand-bg` in tokens.css;
   Customizer → CustomImpulse theme → Brand colours overrides them (`ci_customizer_css()`, only values ≠ default).
   Headings Montserrat 800 uppercase 0.04em (self-hosted).
-  Logo / footer logo / favicon: NOT bundled. Site Identity logo (header; the checkout header has no logo, user choice 2026-10-20), Footer → Footer logo (light
+  Logo / footer logo / favicon: NOT bundled. Site Identity logo (header + checkout header since 2026-12-21; the earlier no-logo checkout was reversed by the user), Footer → Footer logo (light
   version), Site Identity → Site Icon; empty = site title as text. ResellStreet's files: `reference/media/brand`
   (local; regenerate with tools/brand-logo.py / brand-favicon.py), imported by seed.sh. The Shopify design reference
   is only used by the comparison tools and the local reference captures.

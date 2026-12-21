@@ -129,6 +129,10 @@ function ci_defaults() {
 		'quick_shop_enable'          => true,
 		'quick_shop_text'            => '',
 		'cart_note_text'             => '',
+		// Checkout header trust lines (empty = line hidden).
+		'checkout_trust_1'           => 'Free UK shipping',
+		'checkout_trust_2'           => '30-day returns',
+		'checkout_trust_3'           => 'Secure checkout',
 	);
 	$point_icons = array( 1 => 'truck', 2 => 'lock', 3 => 'return' );
 	for ( $i = 1; $i <= 3; $i++ ) {
@@ -545,6 +549,19 @@ add_action(
 			'sanitize_text_field',
 			array( 'description' => __( 'Leave empty for "Shipping, taxes, and discount codes calculated at checkout."', 'customimpulse' ) )
 		);
+
+		// Checkout header: trust lines under the logo (truck, return arrow, padlock icons).
+		$wp_customize->add_section(
+			'ci_checkout',
+			array(
+				'title'       => __( 'Checkout', 'customimpulse' ),
+				'panel'       => 'ci_theme',
+				'description' => __( 'Trust lines in the band under the checkout header. Leave a line empty to hide it.', 'customimpulse' ),
+			)
+		);
+		$add( 'checkout_trust_1', 'ci_checkout', __( 'Line 1 (delivery truck icon)', 'customimpulse' ) );
+		$add( 'checkout_trust_2', 'ci_checkout', __( 'Line 2 (return arrow icon)', 'customimpulse' ) );
+		$add( 'checkout_trust_3', 'ci_checkout', __( 'Line 3 (padlock icon)', 'customimpulse' ) );
 
 		$add(
 			'copyright_text',

@@ -154,6 +154,41 @@
 
   /* ---------- Checkout errors: field errors under the field, general errors at the top ---------- */
 
+  /* ---------- Checkout: Stripe card form placeholder + "Place order" while WooCommerce refreshes ---------- */
+
+  // body.ci-stripe-loading (PHP) shows placeholder card fields; Stripe's "ready" (inline script after stripe.js)
+  // swaps in the real form. The timeout is a safety net: the placeholder never outstays a slow or failed load.
+  if (document.body.classList.contains('ci-stripe-loading')) {
+    const done = () => document.body.classList.remove('ci-stripe-loading');
+    document.addEventListener('ci:stripe-ready', done, { once: true });
+    setTimeout(done, 12000);
+  }
+
+  // WooCommerce greys out the payment area (blockUI overlay) during every checkout refresh, including the one on
+  // page load, so "Place order" looked disabled for seconds. The button now sits above that overlay (CSS); a click
+  // during a refresh is held (spinner) and replayed once the refreshed payment area is in place.
+  const paymentBusy = () => !!document.querySelector('.woocommerce-checkout-payment > .blockUI');
+  let heldOrder = false;
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest?.('#place_order');
+    if (!button || !paymentBusy()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (heldOrder) return;
+    heldOrder = true;
+    button.classList.add('is-loading');
+    const started = Date.now();
+    const wait = setInterval(() => {
+      if (paymentBusy() && Date.now() - started < 15000) return;
+      clearInterval(wait);
+      heldOrder = false;
+      // WooCommerce replaced the payment area: click the current button, not the detached one.
+      const current = document.getElementById('place_order');
+      button.classList.remove('is-loading');
+      if (!paymentBusy()) current?.click();
+    }, 100);
+  }, true);
+
   const checkoutForm = document.querySelector('form.checkout');
   if (checkoutForm) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
