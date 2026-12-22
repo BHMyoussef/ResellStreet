@@ -133,6 +133,10 @@ function ci_defaults() {
 		'checkout_trust_1'           => 'Free UK shipping',
 		'checkout_trust_2'           => '30-day returns',
 		'checkout_trust_3'           => 'Secure checkout',
+		// Checkout header logo: 0 = the Site Identity logo; widths 0 = the Site Identity logo widths.
+		'checkout_logo'               => 0,
+		'checkout_logo_width_mobile'  => 0,
+		'checkout_logo_width_desktop' => 0,
 	);
 	$point_icons = array( 1 => 'truck', 2 => 'lock', 3 => 'return' );
 	for ( $i = 1; $i <= 3; $i++ ) {
@@ -563,6 +567,33 @@ add_action(
 		$add( 'checkout_trust_2', 'ci_checkout', __( 'Line 2 (return arrow icon)', 'customimpulse' ) );
 		$add( 'checkout_trust_3', 'ci_checkout', __( 'Line 3 (padlock icon)', 'customimpulse' ) );
 
+		// Checkout-only logo (store-specific: never exported as a starter setting).
+		$wp_customize->add_setting(
+			'checkout_logo',
+			array(
+				'default'           => 0,
+				'sanitize_callback' => 'absint',
+			)
+		);
+		$wp_customize->add_control(
+			new WP_Customize_Media_Control(
+				$wp_customize,
+				'checkout_logo',
+				array(
+					'label'       => __( 'Checkout logo', 'customimpulse' ),
+					'description' => __( 'Shown in the checkout header only. Leave empty to use the logo from Site Identity.', 'customimpulse' ),
+					'section'     => 'ci_checkout',
+					'mime_type'   => 'image',
+				)
+			)
+		);
+		$ci_logo_px = array(
+			'description' => __( '0 = same width as the Site Identity logo.', 'customimpulse' ),
+			'input_attrs' => array( 'min' => 0, 'max' => 600 ),
+		);
+		$add( 'checkout_logo_width_mobile', 'ci_checkout', __( 'Checkout logo width on mobile (px)', 'customimpulse' ), 'number', 'absint', $ci_logo_px );
+		$add( 'checkout_logo_width_desktop', 'ci_checkout', __( 'Checkout logo width on desktop (px)', 'customimpulse' ), 'number', 'absint', $ci_logo_px );
+
 		$add(
 			'copyright_text',
 			'ci_footer',
@@ -584,6 +615,13 @@ function ci_customizer_css() {
 		$hex = sanitize_hex_color( ci_mod( $key ) );
 		if ( $hex && strtolower( $hex ) !== $d[ $key ] ) { // Defaults are already in tokens.css.
 			$colors .= "{$var}:{$hex};";
+		}
+	}
+	// Checkout logo widths: only when set (0 = the CSS falls back to the Site Identity logo widths).
+	foreach ( array( 'mobile', 'desktop' ) as $ci_bp ) {
+		$ci_w = absint( ci_mod( "checkout_logo_width_{$ci_bp}" ) );
+		if ( $ci_w ) {
+			$colors .= "--checkout-logo-w-{$ci_bp}:{$ci_w}px;";
 		}
 	}
 	return sprintf(

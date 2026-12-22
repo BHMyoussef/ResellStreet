@@ -50,14 +50,23 @@ function ci_icon( $name, $class = '' ) {
  * Logo: the uploaded logo (Customizer → Site Identity; footer: Footer → Footer logo, a light version for the
  * dark footer), else the site title as text.
  *
- * @param string $context 'header' | 'footer'.
+ * Checkout: Checkout → Checkout logo, else the Site Identity logo.
+ *
+ * @param string $context 'header' | 'footer' | 'checkout'.
  */
 function ci_logo( $context = 'header' ) {
 	$name     = get_bloginfo( 'name', 'display' );
 	$footer   = 'footer' === $context;
+	$checkout = 'checkout' === $context;
+	$w_desk   = absint( ci_mod( 'logo_width_desktop' ) );
+	$w_mob    = absint( ci_mod( 'logo_width_mobile' ) );
+	if ( $checkout ) {
+		$w_desk = absint( ci_mod( 'checkout_logo_width_desktop' ) ) ?: $w_desk;
+		$w_mob  = absint( ci_mod( 'checkout_logo_width_mobile' ) ) ?: $w_mob;
+	}
 	$sizes    = $footer
 		? sprintf( '%dpx', absint( ci_mod( 'footer_logo_height' ) ) * 10 )
-		: sprintf( '(min-width: 769px) %dpx, %dpx', absint( ci_mod( 'logo_width_desktop' ) ), absint( ci_mod( 'logo_width_mobile' ) ) );
+		: sprintf( '(min-width: 769px) %dpx, %dpx', $w_desk, $w_mob );
 	$attrs    = array(
 		'class'    => "custom-logo custom-logo--{$context}",
 		'alt'      => $name,
@@ -66,6 +75,9 @@ function ci_logo( $context = 'header' ) {
 		'sizes'    => $sizes,
 	);
 	$logo_id  = $footer ? (int) ci_mod( 'footer_logo' ) : (int) get_theme_mod( 'custom_logo' );
+	if ( $checkout && (int) ci_mod( 'checkout_logo' ) && wp_attachment_is_image( (int) ci_mod( 'checkout_logo' ) ) ) {
+		$logo_id = (int) ci_mod( 'checkout_logo' );
+	}
 	if ( $logo_id ) {
 		$img = wp_get_attachment_image( $logo_id, 'full', false, $attrs );
 		if ( $img ) {

@@ -135,7 +135,7 @@ body.ci-checkout-page { background: var(--color-surface); } /* white form column
   padding: 14px 17px;
 }
 .checkout-header__logo { display: block; min-width: 0; line-height: 1; }
-.checkout-header__logo img { display: block; width: var(--logo-w-mobile); max-width: 100%; height: auto; }
+.checkout-header__logo img { display: block; width: var(--checkout-logo-w-mobile, var(--logo-w-mobile)); max-width: 100%; height: auto; }
 .checkout-header__logo .site-header__logo-text { font-family: var(--font-heading); font-size: var(--fs-h3); text-transform: uppercase; }
 .checkout-header__cart { display: inline-flex; flex: none; margin-right: -6px; padding: 6px; color: var(--color-header-text); }
 ul.checkout-trust { /* ul.: beats base.css ul[class] { padding: 0 } */
@@ -415,7 +415,7 @@ form.checkout #order_review { padding: 20px 17px; border-bottom: 1px solid var(-
 
 @media (min-width: 769px) {
   .checkout-header__inner { padding: 20px 0px; }
-  .checkout-header__logo img { width: var(--logo-w-desktop); }
+  .checkout-header__logo img { width: var(--checkout-logo-w-desktop, var(--logo-w-desktop)); }
   ul.checkout-trust { gap: 6px 40px; padding-block: 9px; font-size: 13px; }
   .checkout-trust__item { gap: 6px; }
   .checkout-trust__item .icon { width: 16px; height: 16px; }

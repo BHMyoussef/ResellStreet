@@ -287,7 +287,9 @@ Never run `npm run fixtures` or `tools/seed.sh` on a live store (seed.sh is Rese
   `.checkout-errors` banner above the form, page scrolls to top and focuses it. Field-only errors: no banner,
   focus + scroll to the first invalid field. Error text uses `--checkout-error-text` (darkened #ff6d6d for contrast).
   selectWoo/select2 and wc-add-to-cart are dequeued everywhere (native selects; country→state still works).
-  Checkout branding (user request 2026-12-21): header = Site Identity logo (links home) + bag icon (cart) in the site
+  Checkout branding (user request 2026-12-21): header = `ci_logo('checkout')` (links home): Customizer → Checkout →
+  Checkout logo (`checkout_logo`, own widths `checkout_logo_width_mobile/desktop`, 0 = Site Identity widths; user request
+  2026-12-22, store-specific so never exported), else the Site Identity logo, + bag icon (cart) in the site
   header colours, then a sand trust band (`ci_checkout_trust_lines()`, Customizer → Checkout `checkout_trust_1..3`,
   defaults Free UK shipping / 30-day returns / Secure checkout, icons truck / return / lock). Tab title
   "Checkout – {Site Title}" (en dash) on the checkout form only, via `pre_get_document_title` + `rank_math/frontend/title`.

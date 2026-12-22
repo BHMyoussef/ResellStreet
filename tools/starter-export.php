@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 // Not shared between stores: menus, logos, support email, social accounts, colours (each store keeps the defaults
 // or sets its own).
-$ci_skip = array( 'nav_menu_locations', 'custom_css_post_id', 'custom_logo', 'sidebars_widgets', 'footer_logo', 'support_email' );
+$ci_skip = array( 'nav_menu_locations', 'custom_css_post_id', 'custom_logo', 'sidebars_widgets', 'footer_logo', 'checkout_logo', 'support_email' );
 $ci_shop = function_exists( 'wc_get_page_id' ) ? (string) get_permalink( wc_get_page_id( 'shop' ) ) : '';
 $ci_home = untrailingslashit( home_url() );
 $ci_out  = array();
