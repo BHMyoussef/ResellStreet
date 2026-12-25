@@ -71,7 +71,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'summary-toggle';
-    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-expanded', 'true'); // open by default
     button.setAttribute('aria-controls', 'order_review');
     button.innerHTML = `<span></span>${chevron}<span class="summary-toggle__total"></span>`;
     button.firstElementChild.textContent = i18n.summary || heading.textContent.trim();
@@ -85,7 +85,7 @@
     };
     syncTotal();
     button.addEventListener('click', () => {
-      const open = review.classList.toggle('is-open');
+      const open = !review.classList.toggle('is-collapsed');
       button.setAttribute('aria-expanded', String(open));
     });
 

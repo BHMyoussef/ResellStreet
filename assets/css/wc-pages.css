@@ -188,7 +188,7 @@ ul.checkout-trust { /* ul.: beats base.css ul[class] { padding: 0 } */
 .checkout-footer__menu { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .checkout-footer__menu a { font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
 
-/* Layout: on mobile the order summary is a collapsible bar on top (wc-pages.js) */
+/* Layout: on mobile the order summary is a collapsible bar on top, open by default (wc-pages.js) */
 form.checkout { display: flex; flex-direction: column; }
 form.checkout > * { min-width: 0; }
 form.checkout #order_review_heading { order: -2; margin: 0; }
@@ -213,7 +213,7 @@ form.checkout > :not(#order_review, #order_review_heading):first-child { padding
 .summary-toggle .icon { width: 12px; height: 12px; stroke-width: 6px; transition: transform 0.2s ease; }
 .summary-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .summary-toggle__total { margin-left: auto; font-size: 18px; font-weight: 600; }
-.js form.checkout #order_review:not(.is-open) { display: none; }
+.js form.checkout #order_review.is-collapsed { display: none; }
 form.checkout #order_review { padding: 20px 17px; border-bottom: 1px solid var(--checkout-border); background: var(--checkout-sidebar); }
 
 #customer_details { padding-top: 24px; }
@@ -445,7 +445,7 @@ form.checkout #order_review { padding: 20px 17px; border-bottom: 1px solid var(-
   form.checkout #customer_details:not(:first-child) { padding-top: 24px; }
   form.checkout #order_review_heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   form.checkout #order_review,
-  .js form.checkout #order_review:not(.is-open) {
+  .js form.checkout #order_review.is-collapsed {
     display: block;
     grid-column: 2;
     grid-row: 1 / -1;

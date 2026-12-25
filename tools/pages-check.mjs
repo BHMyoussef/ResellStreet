@@ -75,9 +75,11 @@ const b = await launch();
   check('payment sits in the left column (after customer details)', await p.evaluate(() => document.querySelector('#customer_details').nextElementSibling?.matches('.woocommerce-checkout-payment')));
 
   const toggle = p.locator('.summary-toggle');
-  check('mobile: order summary collapsed, total in the bar', !(await p.isVisible('#order_review')) && (await toggle.textContent()).includes('45.75'), await toggle.textContent());
+  check('mobile: order summary open by default, total in the bar', (await p.isVisible('#order_review')) && (await toggle.textContent()).includes('45.75'), await toggle.textContent());
   await toggle.click();
-  check('summary toggle opens the order summary', await p.isVisible('#order_review'));
+  check('summary toggle closes the order summary', !(await p.isVisible('#order_review')));
+  await toggle.click();
+  check('summary toggle opens it again', await p.isVisible('#order_review'));
 
   await p.fill('#ci-coupon-code', 'NOPE');
   await p.press('#ci-coupon-code', 'Enter');
